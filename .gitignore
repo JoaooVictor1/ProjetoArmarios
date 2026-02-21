@@ -1,0 +1,4 @@
+
+node_modules/
+database/armarios.db
+.env

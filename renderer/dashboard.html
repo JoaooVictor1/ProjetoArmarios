@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Armários - Mercado</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #2563eb;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --bg: #f1f5f9; /* Um cinza mais suave e moderno */
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg);
+        margin: 0;
+        color: #1e293b;
+      }
+
+      header {
+        background: #1e293b;
+        color: white;
+        padding: 0 20px;
+        height: 70px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .header-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+      }
+
+      /* Estilo do Botão de Logout */
+      .btn-logout {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fca5a5;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+      }
+
+      .btn-logout:hover {
+        background: var(--danger);
+        color: white;
+        border-color: var(--danger);
+      }
+
+      .container {
+        max-width: 450px;
+        margin: 40px auto;
+        padding: 20px;
+      }
+
+      .search-card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        text-align: center;
+      }
+
+      h2 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 1.4rem;
+        color: #334155;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      input[type="number"] {
+        padding: 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s;
+        text-align: center;
+      }
+
+      input[type="number"]:focus {
+        border-color: var(--primary);
+      }
+
+      .btn-search {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: filter 0.2s;
+      }
+
+      .btn-search:hover {
+        filter: brightness(1.1);
+      }
+
+      #resultado {
+        margin-top: 20px;
+      }
+
+      .status-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border-left: 5px solid #ccc;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        animation: slideIn 0.3s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .disponivel {
+        border-left-color: var(--success);
+      }
+      .ocupado {
+        border-left-color: var(--danger);
+      }
+
+      .btn-confirm {
+        width: 100%;
+        margin-top: 15px;
+        padding: 12px;
+        background: var(--success);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-title">Mercado Lockers</div>
+      <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+    </header>
+
+    <div class="container">
+      <div class="search-card">
+        <h2>Consultar Armário</h2>
+        <div class="input-group">
+          <input
+            type="number"
+            id="numeroArmario"
+            placeholder="Digite o número (ex: 120)"
+            min="1"
+          />
+          <button class="btn-search" onclick="buscarArmario()">
+            VERIFICAR STATUS
+          </button>
+        </div>
+      </div>
+
+      <div id="resultado"></div>
+    </div>
+
+    <script>
+      // Verificação de autenticação
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "login.html";
+      }
+
+      // Função de Logout
+      function fazerLogout() {
+        localStorage.removeItem("token");
+        window.location.href = "login.html";
+      }
+
+      //Ocupar armario
+
+      async function ocuparArmario(numero) {
+        try {
+          const response = await fetch(
+            "http://localhost:3000/armarios/ocupar",
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ numero }),
+            },
+          );
+
+          const dados = await response.json();
+          alert(dados.message || "Armário ocupado!");
+          buscarArmario(); // atualiza a tela
+        } catch (err) {
+          console.error(err);
+          alert("Erro ao ocupar armário");
+        }
+      }
+
+async function liberarArmario(numero) {
+  try {
+    const response = await fetch("http://localhost:3000/armarios/liberar", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ numero }), // precisa ser assim
+    });
+
+    const dados = await response.json();
+    alert(dados.message || "Armário liberado!");
+    buscarArmario(); // atualiza a tela
+  } catch (err) {
+    console.error(err);
+    alert("Erro ao liberar armário");
+  }
+}
+
+
+      async function buscarArmario() {
+        const numero = document.getElementById("numeroArmario").value.trim();
+        const divResultado = document.getElementById("resultado");
+
+        if (!numero) return;
+
+        divResultado.innerHTML = `
+    <div class="status-card">
+      Consultando armário #${numero}...
+    </div>
+  `;
+
+        try {
+          const response = await fetch(
+            `http://localhost:3000/armarios/${numero}`,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            },
+          );
+          const dados = await response.json();
+
+          let html = `
+      <div class="status-card ${dados.status === "livre" ? "disponivel" : "ocupado"}">
+        Armário #${dados.numero} - ${dados.status}
+        ${dados.usuario ? `<br>Usuário: ${dados.usuario}` : ""}
+    `;
+
+          if (dados.status === "livre") {
+            html += `<button class="btn-confirm" onclick="ocuparArmario(${dados.numero})">Ocupar</button>`;
+          }
+
+          if (dados.status === "ocupado") {
+            html += `<button class="btn-confirm" style="background:#dc2626" onclick="liberarArmario(${dados.numero})">Liberar</button>`;
+          }
+
+          html += `</div>`; // fecha a div
+
+          divResultado.innerHTML = html;
+        } catch (err) {
+          console.error("Erro ao buscar:", err);
+          divResultado.innerHTML = `<div class="status-card ocupado">Erro ao consultar armário</div>`;
+        }
+      }
+
+      // Atalho tecla Enter
+      document
+        .getElementById("numeroArmario")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") buscarArmario();
+        });
+    </script>
+  </body>
+</html>

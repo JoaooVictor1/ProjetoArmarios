@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>OLIVERS cabinets</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-box">
+  <img src="../assets/logo.jpeg" width="200">
+  <h2>OLIVERS cabinets</h2>
+
+  <input id="cpf" placeholder="CPF (Somente número)">
+  <input id="senha" type="password" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+
+  <p>Não tem conta? <a href="register.html">Criar conta</a></p>
+</div>
+
+<script>
+
+//seja tiver logado vai direto pro armario escolher
+
+const token = localStorage.getItem("token");
+if (token) {
+  window.location.href = "dashboard.html";
+}
+
+  function login() {
+
+        const usuario = document.getElementById("cpf").value;
+        const senha = document.getElementById("senha").value;
+
+        fetch("http://localhost:3000/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ usuario, senha })
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            if (data.token) {
+                localStorage.setItem("token", data.token);
+                window.location.href = "dashboard.html";
+            } else {
+                alert(data.message || "Erro no login");
+            }
+
+        });
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "olivers-cabinets",
+  "version": "1.0.0",
+  "main": "main.js",
+  "author": "Olivers",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "initdb": "node init-db.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "sqlite3": "^5.1.6"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "build": {
+    "appId": "com.olivers.cabinets",
+    "productName": "OLIVERS cabinets",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    }
+  }
+}

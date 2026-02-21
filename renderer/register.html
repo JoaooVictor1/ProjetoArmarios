@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>OLIVERS cabinets</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="login-box">
+      <img src="../assets/logo.jpeg" width="200" />
+      <h2>Registrar</h2>
+
+      <input id="cpf" placeholder="CPF (Somente número)" />
+      <input id="senha" type="password" placeholder="Senha" />
+      <button onclick="registrar()">Criar Conta</button>
+
+      <p>Já tem conta? <a href="login.html">Fazer login</a></p>
+
+      <!-- Aqui vamos mostrar mensagens sem usar alert -->
+      <p id="msg" style="color: red; margin-top: 10px;"></p>
+    </div>
+
+    <script>
+      function registrar() {
+        const usuario = document.getElementById("cpf").value.trim();
+        const senha = document.getElementById("senha").value.trim();
+        const msg = document.getElementById("msg");
+
+        if (!usuario || !senha) {
+          msg.textContent = "Preencha todos os campos!";
+          return;
+        }
+
+        fetch("http://localhost:3000/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario, senha }),
+        })
+        .then(res => res.json().then(data => ({ ok: res.ok, body: data })))
+        .then(({ ok, body }) => {
+          msg.textContent = body.message; // mostra a mensagem
+
+          if (ok) {
+            msg.style.color = "green"; // sucesso em verde
+            setTimeout(() => {
+              window.location.href = "login.html"; // redireciona após 3s
+            }, 1000);
+          } else {
+            msg.style.color = "red"; // erro em vermelho
+          }
+        })
+        .catch(err => {
+          console.error("Erro na requisição:", err);
+          msg.textContent = "Ocorreu um erro no servidor.";
+          msg.style.color = "red";
+        });
+      }
+    </script>
+  </body>
+</html>
