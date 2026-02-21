@@ -34,4 +34,30 @@ db.serialize(() => {
     }
 });
 
+const bcrypt = require('bcrypt'); // se ainda não estiver no topo
+
+const cpfAdmin = '12345678909'; // CPF válido para teste
+
+db.get("SELECT * FROM usuarios WHERE nivel = 'admin'", async (err, row) => {
+    if (err) {
+        console.error("Erro ao verificar admin:", err);
+        return;
+    }
+
+    if (!row) {
+        const senhaHash = await bcrypt.hash('admin123', 10);
+
+        db.run(
+            `INSERT INTO usuarios (usuario, senha, nivel)
+             VALUES (?, ?, ?)`,
+            [cpfAdmin, senhaHash, 'admin'],
+            (err) => {
+                if (!err) {
+                    console.log("Admin padrão (CPF) criado!");
+                }
+            }
+        );
+    }
+});
+
 module.exports = db;
